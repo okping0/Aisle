@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
+import { gsap } from "gsap";
 
 const scene = new THREE.Scene();
 // scene.background = new THREE.Color(0xf3efe8);
@@ -19,7 +20,7 @@ const camera = new THREE.PerspectiveCamera(
   1000
 );
 
-camera.position.set(0,-1.0,-2);
+camera.position.set(0,-1,-2);
 
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -31,6 +32,14 @@ window.addEventListener("resize", () => {
     camera.updateProjectionMatrix();
 
     renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+window.addEventListener("wheel", (event) => {
+  gsap.to(camera.position,{
+    z: camera.position.z +event.deltaY * 0.01,
+    duration: 0.8,
+    ease: "power2.out"
+  });
 });
 
 document.body.appendChild(renderer.domElement);
@@ -89,9 +98,25 @@ ceiling.position.z = -15;
 const back_wall = new THREE.Mesh(back_geometry, back_material);
 back_wall.position.z = -30
 
-const frame = new THREE.Mesh(frameGeometry, frameMaterial);
-frame.position.x = -1.9;
-frame.position.z=-8
+// const frame = new THREE.Mesh(frameGeometry, frameMaterial);
+// frame.position.x = -1.925 + 0.015;
+// frame.position.z=-8;
+// frame.position.y = -1;
+// frame.rotation.y = Math.PI / 2;
+const frameCount = 6;
+const spacing = 3;
+for (let i = 0; i < frameCount; i++) {
+  const leftFrame = new THREE.Mesh(frameGeometry, frameMaterial);
+  leftFrame.position.set(-1.925 + 0.015, -1.0, -5 - i * spacing);
+  leftFrame.rotation.y = Math.PI / 2;
+  scene.add(leftFrame);
+
+  const rightFrame = new THREE.Mesh(frameGeometry, frameMaterial);
+  rightFrame.position.set(1.925 - 0.015, -1.0, -5 - i * spacing);
+  rightFrame.rotation.y = -Math.PI / 2;
+  scene.add(rightFrame);
+}
+
 
 
 
@@ -102,7 +127,7 @@ scene.add(left_wall);
 scene.add(right_wall);
 scene.add(floor);
 scene.add(ceiling);
-scene.add(frame);
+// scene.add(frame);
 
 
 function animate() {
